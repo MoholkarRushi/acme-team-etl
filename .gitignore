@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+data-lake/
+.env
+*.db
+.ipynb_checkpoints/
+
+# Virtual environment
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Large raw sample dataset (200k+ rows) — not tracked; regenerate/seed locally
+data-engineering-sample-teams-scenario/
+
+# Local-only helper symlink into the (gitignored) data lake
+notebooks/data-lake
+
+# Machine-local Claude Code settings
+.claude/settings.local.json

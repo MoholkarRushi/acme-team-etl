@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACME Team Analytics — Gold Dashboard</title>
+<style>
+  :root {
+    --bg:#f5f6f8; --panel:#ffffff; --ink:#1a1f2b; --muted:#5b6472; --line:#e6e8ec;
+    --accent:#2f6df6; --accent-soft:#e8f0ff; --yes-bg:#e6f6ed; --yes-ink:#1a7f4b;
+    --no-bg:#f0f1f3; --no-ink:#8a919e; --lead-bg:#fff3d6; --lead-ink:#9a6b00;
+    --nd-bg:#fde8ef; --nd-ink:#b23a6a; --shadow:0 1px 3px rgba(20,24,33,.06),0 6px 20px rgba(20,24,33,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e1116; --panel:#161b22; --ink:#e8eaed; --muted:#9aa4b2; --line:#262c36;
+      --accent:#5b8bff; --accent-soft:#16223c; --yes-bg:#123024; --yes-ink:#4fd18b;
+      --no-bg:#1c222b; --no-ink:#7d8896; --lead-bg:#33280a; --lead-ink:#e6b34d;
+      --nd-bg:#331523; --nd-ink:#f087af; --shadow:none;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:32px 20px 64px; }
+  header.top { margin-bottom:24px; }
+  header.top h1 { margin:0 0 4px; font-size:26px; letter-spacing:-.02em; }
+  header.top .sub { color:var(--muted); font-size:13px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin:22px 0 34px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
+  .kpi-value { font-size:34px; font-weight:700; letter-spacing:-.03em; }
+  .kpi-label { font-size:12.5px; font-weight:600; margin-top:2px; }
+  .kpi-sub { font-size:11.5px; color:var(--muted); margin-top:4px; }
+  section.q { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:20px 22px; margin-bottom:18px; box-shadow:var(--shadow); }
+  .q-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+  .q-id { display:inline-block; font-size:11px; font-weight:700; color:var(--accent);
+    background:var(--accent-soft); padding:2px 8px; border-radius:999px; margin-bottom:6px; }
+  .q-head h2 { margin:0; font-size:18px; letter-spacing:-.01em; }
+  .q-desc { color:var(--muted); font-size:13px; margin:4px 0 14px; }
+  .answer { white-space:nowrap; font-size:13px; font-weight:700; color:var(--ink);
+    background:var(--accent-soft); border:1px solid var(--line); padding:6px 12px; border-radius:999px; }
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+  tbody tr:last-child td { border-bottom:none; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; }
+  .pill-yes { background:var(--yes-bg); color:var(--yes-ink); }
+  .pill-no { background:var(--no-bg); color:var(--no-ink); }
+  .pill-lead { background:var(--lead-bg); color:var(--lead-ink); margin-left:8px; }
+  .pill-nd { background:var(--nd-bg); color:var(--nd-ink); margin-left:6px; }
+  .team-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+  .team-card { border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--bg); }
+  .team-card-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:8px; }
+  .team-card-head h3 { margin:0; font-size:15px; }
+  .team-meta { font-size:11.5px; color:var(--muted); }
+  .member-list { list-style:none; margin:0; padding:0; }
+  .member-list li { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:5px 0; border-top:1px solid var(--line); }
+  .member-list li:first-child { border-top:none; }
+  .m-name { font-weight:600; font-size:13.5px; }
+  .m-title { font-size:12px; color:var(--muted); }
+  footer { color:var(--muted); font-size:12px; margin-top:28px; text-align:center; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>ACME Team Analytics — Gold Dashboard</h1>
+      <div class="sub">Seven business questions answered from the Gold layer · generated 2026-07-28 12:44 · source: /Users/rushikeshmoholkar/Desktop/acme-team-etl/data-lake/gold</div>
+    </header>
+    <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-value">6</div>
+      <div class="kpi-label">Total teams</div>
+      <div class="kpi-sub">in scope</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-value">2</div>
+      <div class="kpi-label">Q4 · Leader not co-located</div>
+      <div class="kpi-sub">Fraud, Mobile</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-value">2</div>
+      <div class="kpi-label">Q5 · Non-direct leader</div>
+      <div class="kpi-sub">Analytics, Data Engineering</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-value">3</div>
+      <div class="kpi-label">Q6 · Non-direct ratio &gt; 20%</div>
+      <div class="kpi-sub">Payments, Analytics, Mobile</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-value">4</div>
+      <div class="kpi-label">Q7 · Reports to org leader</div>
+      <div class="kpi-sub">Payments, Fraud, Analytics, Mobile</div>
+    </div></div>
+    
+    <section class="q">
+      <div class="q-head">
+        <div><span class="q-id">Q1</span><h2>Who are the members of each team?</h2></div>
+        
+      </div>
+      <p class="q-desc">One row per (team, member) in team_roster; the team leader is flagged.</p>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-card-head">
+            <h3>Payments</h3>
+            <span class="team-meta">4 members · New York</span>
+          </div>
+          <ul class="member-list"><li><span class="m-name">Carol Chen</span><span class="m-title">Engineering Manager</span><span class="pill pill-lead">leader</span></li><li><span class="m-name">Dan Davis</span><span class="m-title">Engineer</span></li><li><span class="m-name">Eve Evans</span><span class="m-title">Engineer</span></li><li><span class="m-name">Frank Foster</span><span class="m-title">Contractor Engineer</span><span class="pill pill-nd">non-direct</span></li></ul>
+        </div>
+        <div class="team-card">
+          <div class="team-card-head">
+            <h3>Fraud</h3>
+            <span class="team-meta">4 members · London</span>
+          </div>
+          <ul class="member-list"><li><span class="m-name">Grace Green</span><span class="m-title">Engineering Manager</span><span class="pill pill-lead">leader</span></li><li><span class="m-name">Heidi Hall</span><span class="m-title">Engineer</span></li><li><span class="m-name">Ivan Ivanov</span><span class="m-title">Engineer</span></li><li><span class="m-name">Judy Jones</span><span class="m-title">Engineer</span></li></ul>
+        </div>
+        <div class="team-card">
+          <div class="team-card-head">
+            <h3>Analytics</h3>
+            <span class="team-meta">5 members · Bangalore</span>
+          </div>
+          <ul class="member-list"><li><span class="m-name">Ken King</span><span class="m-title">Contractor Lead</span><span class="pill pill-lead">leader</span><span class="pill pill-nd">non-direct</span></li><li><span class="m-name">Liam Lee</span><span class="m-title">Analyst</span></li><li><span class="m-name">Mia Moore</span><span class="m-title">Analyst</span></li><li><span class="m-name">Nina Nair</span><span class="m-title">Contractor Analyst</span><span class="pill pill-nd">non-direct</span></li><li><span class="m-name">Omar Ortiz</span><span class="m-title">Analyst</span></li></ul>
+        </div>
+        <div class="team-card">
+          <div class="team-card-head">
+            <h3>Platform</h3>
+            <span class="team-meta">3 members · Singapore</span>
+          </div>
+          <ul class="member-list"><li><span class="m-name">Priya Patel</span><span class="m-title">Platform Manager</span><span class="pill pill-lead">leader</span></li><li><span class="m-name">Quinn Quill</span><span class="m-title">Engineer</span></li><li><span class="m-name">Ravi Rao</span><span class="m-title">Engineer</span></li></ul>
+        </div>
+        <div class="team-card">
+          <div class="team-card-head">
+            <h3>Mobile</h3>
+            <span class="team-meta">5 members · London</span>
+          </div>
+          <ul class="member-list"><li><span class="m-name">Sara Singh</span><span class="m-title">Mobile Manager</span><span class="pill pill-lead">leader</span></li><li><span class="m-name">Tom Turner</span><span class="m-title">Engineer</span></li><li><span class="m-name">Uma Upton</span><span class="m-title">Contractor Engineer</span><span class="pill pill-nd">non-direct</span></li><li><span class="m-name">Vik Verma</span><span class="m-title">Contractor Engineer</span><span class="pill pill-nd">non-direct</span></li><li><span class="m-name">Will White</span><span class="m-title">Engineer</span></li></ul>
+        </div>
+        <div class="team-card">
+          <div class="team-card-head">
+            <h3>Data Engineering</h3>
+            <span class="team-meta">5 members · New York</span>
+          </div>
+          <ul class="member-list"><li><span class="m-name">Xena Xu</span><span class="m-title">Contractor Lead</span><span class="pill pill-lead">leader</span><span class="pill pill-nd">non-direct</span></li><li><span class="m-name">Amy Adams</span><span class="m-title">Data Engineer</span></li><li><span class="m-name">Ben Baker</span><span class="m-title">Data Engineer</span></li><li><span class="m-name">Yara Yang</span><span class="m-title">Data Engineer</span></li><li><span class="m-name">Zane Zack</span><span class="m-title">Data Engineer</span></li></ul>
+        </div></div>
+    </section>
+    <section class="q">
+      <div class="q-head">
+        <div><span class="q-id">Q2</span><h2>Where are the teams located?</h2></div>
+        
+      </div>
+      <p class="q-desc">Team location is the most common member location; leader location shown for comparison.</p>
+      <div class="table-wrap"><table><thead><tr><th>Team</th><th>Team location</th><th>Leader location</th><th>Leader off-site</th></tr></thead><tbody><tr><td>Payments</td><td>New York</td><td>New York</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Fraud</td><td>London</td><td>New York</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Analytics</td><td>Bangalore</td><td>Bangalore</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Platform</td><td>Singapore</td><td>Singapore</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Mobile</td><td>London</td><td>Bangalore</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Data Engineering</td><td>New York</td><td>New York</td><td><span class="pill pill-no">no</span></td></tr></tbody></table></div>
+    </section>
+    <section class="q">
+      <div class="q-head">
+        <div><span class="q-id">Q3</span><h2>Key achievements per team, per month?</h2></div>
+        
+      </div>
+      <p class="q-desc">Grouped from silver.achievements by (team, month): count, average impact, and the standout item.</p>
+      <div class="table-wrap"><table><thead><tr><th>Team</th><th>Month</th><th># Achievements</th><th>Avg impact</th><th>Top achievement</th></tr></thead><tbody><tr><td>Analytics</td><td>2026-06-01</td><td>1</td><td>7.0</td><td>Self-serve dashboards</td></tr><tr><td>Analytics</td><td>2026-07-01</td><td>1</td><td>9.0</td><td>Data quality framework</td></tr><tr><td>Data Engineering</td><td>2026-05-01</td><td>1</td><td>9.0</td><td>Lakehouse migration</td></tr><tr><td>Data Engineering</td><td>2026-07-01</td><td>1</td><td>8.0</td><td>Streaming ingestion</td></tr><tr><td>Fraud</td><td>2026-05-01</td><td>1</td><td>8.0</td><td>New fraud model</td></tr><tr><td>Fraud</td><td>2026-07-01</td><td>1</td><td>6.0</td><td>Chargeback automation</td></tr><tr><td>Mobile</td><td>2026-07-01</td><td>1</td><td>7.0</td><td>Offline mode</td></tr><tr><td>Payments</td><td>2026-05-01</td><td>1</td><td>9.0</td><td>Launched instant payouts</td></tr><tr><td>Payments</td><td>2026-06-01</td><td>1</td><td>7.0</td><td>Reduced payment failures</td></tr><tr><td>Payments</td><td>2026-07-01</td><td>1</td><td>8.0</td><td>PCI audit passed</td></tr><tr><td>Platform</td><td>2026-06-01</td><td>1</td><td>8.0</td><td>CI/CD revamp</td></tr></tbody></table></div>
+    </section>
+    <section class="q">
+      <div class="q-head">
+        <div><span class="q-id">Q4</span><h2>Teams whose leader is not co-located?</h2></div>
+        <span class="answer">2 teams</span>
+      </div>
+      <p class="q-desc">Leader&#x27;s location differs from the team&#x27;s location.</p>
+      <div class="table-wrap"><table><thead><tr><th>Team</th><th>Team loc</th><th>Leader loc</th><th>Not co-located</th></tr></thead><tbody><tr><td>Payments</td><td>New York</td><td>New York</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Fraud</td><td>London</td><td>New York</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Analytics</td><td>Bangalore</td><td>Bangalore</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Platform</td><td>Singapore</td><td>Singapore</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Mobile</td><td>London</td><td>Bangalore</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Data Engineering</td><td>New York</td><td>New York</td><td><span class="pill pill-no">no</span></td></tr></tbody></table></div>
+    </section>
+    <section class="q">
+      <div class="q-head">
+        <div><span class="q-id">Q5</span><h2>Teams whose leader is non-direct staff?</h2></div>
+        <span class="answer">2 teams</span>
+      </div>
+      <p class="q-desc">Team leader&#x27;s employment_type is &#x27;non-direct&#x27;.</p>
+      <div class="table-wrap"><table><thead><tr><th>Team</th><th>Leader type</th><th>Non-direct leader</th></tr></thead><tbody><tr><td>Payments</td><td>direct</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Fraud</td><td>direct</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Analytics</td><td>non-direct</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Platform</td><td>direct</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Mobile</td><td>direct</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Data Engineering</td><td>non-direct</td><td><span class="pill pill-yes">yes</span></td></tr></tbody></table></div>
+    </section>
+    <section class="q">
+      <div class="q-head">
+        <div><span class="q-id">Q6</span><h2>Teams with non-direct ratio above 20%?</h2></div>
+        <span class="answer">3 teams</span>
+      </div>
+      <p class="q-desc">Share of non-direct members strictly greater than 20% (exactly 20% is excluded).</p>
+      <div class="table-wrap"><table><thead><tr><th>Team</th><th>Members</th><th>Non-direct</th><th>Ratio</th><th>&gt; 20%</th></tr></thead><tbody><tr><td>Payments</td><td>4</td><td>1</td><td>25%</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Fraud</td><td>4</td><td>0</td><td>0%</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Analytics</td><td>5</td><td>2</td><td>40%</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Platform</td><td>3</td><td>0</td><td>0%</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Mobile</td><td>5</td><td>2</td><td>40%</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Data Engineering</td><td>5</td><td>1</td><td>20%</td><td><span class="pill pill-no">no</span></td></tr></tbody></table></div>
+    </section>
+    <section class="q">
+      <div class="q-head">
+        <div><span class="q-id">Q7</span><h2>Teams reporting to an organization leader?</h2></div>
+        <span class="answer">4 teams</span>
+      </div>
+      <p class="q-desc">The team&#x27;s reports_to_employee_id points to an employee flagged is_org_leader.</p>
+      <div class="table-wrap"><table><thead><tr><th>Team</th><th>Reports to (emp id)</th><th>Reports to org leader</th></tr></thead><tbody><tr><td>Payments</td><td>1</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Fraud</td><td>2</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Analytics</td><td>1</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Platform</td><td>10</td><td><span class="pill pill-no">no</span></td></tr><tr><td>Mobile</td><td>2</td><td><span class="pill pill-yes">yes</span></td></tr><tr><td>Data Engineering</td><td>40</td><td><span class="pill pill-no">no</span></td></tr></tbody></table></div>
+    </section>
+    <footer>Read-only view generated from <code>data-lake/gold</code>. Re-run <code>python job.py</code> then regenerate to refresh.</footer>
+  </div>
+</body>
+</html>
